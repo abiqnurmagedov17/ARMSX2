@@ -2482,6 +2482,10 @@ open class MainActivityRuntime : ComponentActivity() {
         // after reused-folder recovery had its chance. Capable handhelds start in
         // low-latency mode (queue 0); low-end devices retain the smoother queue 2.
         runCatching { com.armsx2.config.ConfigStore.seedFreshInstallDefaults(applicationContext) }
+        // Rumble (single-game build): seed Digimon Rumble Arena 2's per-game
+        // profile (Lancar + FPS overlay) once; no-op on later launches and
+        // never overwrites a per-game override the user already has.
+        runCatching { com.armsx2.config.RumbleProfiles.seedRumbleDefaults(applicationContext) }
         // One-time: existing capable devices also get the Low Latency default (matches fresh installs).
         runCatching { com.armsx2.config.ConfigStore.migrateLowLatencyOff(applicationContext) }
         runCatching { com.armsx2.config.ConfigStore.migrateAffinityPerfCores(applicationContext) }

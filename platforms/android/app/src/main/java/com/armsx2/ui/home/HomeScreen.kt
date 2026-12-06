@@ -118,6 +118,7 @@ import coil.size.Precision
 import com.armsx2.CustomCovers
 import com.armsx2.GameInfo
 import com.armsx2.GamePlatform
+import com.armsx2.config.RumbleProfiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.armsx2.i18n.str
@@ -642,6 +643,16 @@ fun HomeScreen(
                 }
                 if (state.initialized && showSearch && !toolbarBottom) {
                     item(span = { GridItemSpan(maxLineSpan) }) { librarySearch(Modifier.fillMaxWidth()) }
+                }
+
+                // Rumble: single-game hero card (Digimon Rumble Arena 2) — the
+                // BIOS/ISO wizard, profile switcher and MAIN button.
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    RumbleHomeCard(
+                        game = state.allGames.firstOrNull { it.serial == RumbleProfiles.SERIAL },
+                        onOpenGameSettings = onOpenGameSettings,
+                        viewModel = viewModel,
+                    )
                 }
 
                 // List layout: one filter control instead of category sections. Stacking shelves
