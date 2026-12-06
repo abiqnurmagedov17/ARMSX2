@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Rumble build: deep indigo-to-crimson backdrop for the arena-ring icon. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <gradient
         android:angle="315"
-        android:startColor="#061021"
-        android:centerColor="#0B1D38"
-        android:endColor="#102B50" />
+        android:startColor="#160A2E"
+        android:centerColor="#2A0E2E"
+        android:endColor="#4A0E14" />
 </shape>

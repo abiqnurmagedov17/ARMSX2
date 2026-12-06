@@ -68,6 +68,7 @@ fun RumbleHomeCard(
         isoUri = RumbleProfiles.storedIsoUri()
         isoName = RumbleProfiles.storedIsoName()
         profile = RumbleProfiles.currentProfile()
+        RumbleProfiles.refreshSetupState(context, game != null)
     }
 
     val isoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -86,6 +87,7 @@ fun RumbleHomeCard(
         RumbleProfiles.storeIso(context, uri, name)
         isoUri = uri.toString()
         isoName = name
+        RumbleProfiles.refreshSetupState(context, game != null)
     }
 
     val canBoot = biosOk && (game != null || isoUri != null)
@@ -195,7 +197,12 @@ fun RumbleHomeCard(
                 )
             }
 
+            // Setting lengkap: hub pengaturan bawaan (semua kategori bisa
+            // dijangkau dari sana), grafik+driver, overlay, dan kredit.
             Row {
+                TextButton(onClick = {
+                    UiNavigator.navigate(AppRoute.Settings(SettingsCategory.General))
+                }) { Text("⚙ Setting") }
                 TextButton(onClick = {
                     if (game != null) onOpenGameSettings(game)
                     else UiNavigator.navigate(AppRoute.Settings(SettingsCategory.Graphics))
@@ -203,6 +210,17 @@ fun RumbleHomeCard(
                 TextButton(onClick = {
                     UiNavigator.navigate(AppRoute.Settings(SettingsCategory.OnScreen))
                 }) { Text("Overlay FPS") }
+            }
+            Row {
+                // DriverManagerSection (driver Vulkan kustom: MaliSX2 buat
+                // Mali-G52, Turnip buat Adreno) tinggal di tab Renderer, yang
+                // merupakan isi kategori Graphics.
+                TextButton(onClick = {
+                    UiNavigator.navigate(AppRoute.Settings(SettingsCategory.Graphics))
+                }) { Text("Driver grafis") }
+                TextButton(onClick = {
+                    UiNavigator.navigate(AppRoute.About)
+                }) { Text("Tentang & Kredit") }
             }
         }
     }

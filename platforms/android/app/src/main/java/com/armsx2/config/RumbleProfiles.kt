@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.edit
 import com.armsx2.DeviceTier
 import com.armsx2.runtime.MainActivityRuntime
@@ -32,6 +33,20 @@ import java.io.File
 object RumbleProfiles {
     const val SERIAL = "SLUS-21067"
     const val GAME_NAME = "Digimon Rumble Arena 2"
+
+    /**
+     * Whether the first-run wizard is complete (BIOS installed AND an ISO
+     * chosen — stored SAF URI or the game present in the library). Home reads
+     * this to decide between the launcher's wizard mode (hero card only) and
+     * the full library; recomputed by [refreshSetupState] whenever the app
+     * starts, the library loads, or the wizard state changes.
+     */
+    val setupComplete = mutableStateOf(false)
+
+    /** Recompute [setupComplete] from the durable signals (never from UI state). */
+    fun refreshSetupState(context: Context, gameInLibrary: Boolean) {
+        setupComplete.value = hasBios(context) && (gameInLibrary || storedIsoUri() != null)
+    }
 
     private const val SEED_KEY = "rumble.seeded.v1"
     private const val PROFILE_KEY = "rumble.profile.$SERIAL"
@@ -187,11 +202,15 @@ object RumbleProfiles {
      */
     fun seedRumbleDefaults(context: Context) {
         val prefs = MainActivityRuntime.prefs
-        if (prefs.getBoolean(SEED_KEY, false)) return
+        if (prefs.getBoolean(SEED_KEY, false)) {
+            refreshSetupState(context, gameInLibrary = false)
+            return
+        }
         prefs.edit { putBoolean(SEED_KEY, true) }
         if (ConfigStore.loadOverrides(SERIAL) == null) {
             setProfile(RumbleProfile.LANCAR, context)
         }
+        refreshSetupState(context, gameInLibrary = false)
     }
 
     /**
