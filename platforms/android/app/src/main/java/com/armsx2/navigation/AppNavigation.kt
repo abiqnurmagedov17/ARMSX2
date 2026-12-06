@@ -87,53 +87,12 @@ fun AppNavigation() {
                 (enter togetherWith exit).using(SizeTransform(clip = false))
             },
             label = "app-route",
-        ) { destination ->
-            when (destination) {
-                AppRoute.Home -> HomeScreen(
-                    onOpenMenu = { UiNavigator.drawerOpen.value = true },
-                    onOpenGameSettings = { UiNavigator.navigate(AppRoute.Settings(game = it)) },
-                )
-                is AppRoute.Settings -> SettingsScreen(
-                    initialCategory = destination.category,
-                    game = destination.game,
-                    onBack = UiNavigator::home,
-                    onOpenAbout = { UiNavigator.navigate(AppRoute.About) },
-                )
-                is AppRoute.BiosManager -> BiosManagerScreen(
-                    onBack = if (destination.returnToArcade) ({ UiNavigator.navigate(AppRoute.Arcade) }) else UiNavigator::home,
-                    game = destination.game,
-                )
-                is AppRoute.MemoryCardManager ->
-                    MemoryCardScreen(onBack = UiNavigator::home, game = destination.game)
-                is AppRoute.SaveManager ->
-                    SaveManagerScreen(onBack = UiNavigator::home, focusSerial = destination.focusSerial)
-                AppRoute.ControllerManager -> ControllerManagerScreen(onBack = UiNavigator::home)
-                AppRoute.ControllerPreview -> com.armsx2.ui.controls.ControllerPreviewScreen(
-                    onBack = { UiNavigator.navigate(AppRoute.Settings(SettingsCategory.Controls)) },
-                )
-                AppRoute.PatchManager -> PatchManagerScreen(onBack = UiNavigator::home)
-                AppRoute.TextureManager -> TextureManagerScreen(onBack = UiNavigator::home)
-                AppRoute.Arcade -> ArcadeScreen(onBack = UiNavigator::home)
-                AppRoute.Achievements -> AchievementsScreen(onBack = UiNavigator::home)
-                AppRoute.Language -> LanguageScreen(
-                    onBack = { UiNavigator.navigate(AppRoute.Settings(SettingsCategory.General)) },
-                )
-                // Back goes to the library, like every other drawer destination (Memory Cards,
-                // Controls, Patches...). It used to return to the Settings tab, which was already
-                // odd and became simply wrong once About moved out of the settings tab strip and
-                // into the drawer — you were sent to a screen you had not come from.
-                AppRoute.News -> NewsScreen(onBack = UiNavigator::home)
-                AppRoute.Friends -> FriendsScreen(onBack = UiNavigator::home)
-                AppRoute.RemotePlay -> com.armsx2.remoteplay.RemotePlayScreen(onBack = UiNavigator::home)
-                AppRoute.About -> AboutScreen(onBack = UiNavigator::home)
-            }
+        ) {
+            // Rumble build (Addendum v3): the frontend is 100% custom. Every stock
+            // route renders the Rumble frontend instead of its stock screen, and the
+            // stock navigation drawer is not composed at all, so no stock Home /
+            // library / Settings / About screen can ever become user-facing.
+            com.armsx2.ui.rumble.RumbleApp()
         }
-
-        NavigationDrawer(
-            visible = drawerOpen,
-            selected = route,
-            onDismiss = { UiNavigator.drawerOpen.value = false },
-            onNavigate = UiNavigator::navigate,
-        )
     }
 }

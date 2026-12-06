@@ -224,27 +224,6 @@ fun AboutScreen(onBack: () -> Unit, viewModel: AboutViewModel = viewModel()) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                         )
-                        // Rumble build credit (hard-coded Indonesian, like the
-                        // Digimon home card): who made this custom version, and
-                        // the upstream project it stands on — naming the source
-                        // repo is also part of the GPL-3.0 obligation.
-                        GlassPanel(Modifier.fillMaxWidth()) {
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                PanelTitle("Versi Kustom")
-                                Text(
-                                    "Digimon Rumble Arena 2 — versi kustom oleh Abiqnurmagedov.",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                                Text(
-                                    "Dibangun di atas ARMSX2 (github.com/ARMSX2/ARMSX2), fork dari " +
-                                        "PCSX2, berlisensi GPL-3.0. Kode sumber versi kustom ini: " +
-                                        "github.com/abiqnurmagedov17/ARMSX2",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
                     }
                 }
             }

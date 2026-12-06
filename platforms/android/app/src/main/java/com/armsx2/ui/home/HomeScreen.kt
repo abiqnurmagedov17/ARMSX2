@@ -118,7 +118,6 @@ import coil.size.Precision
 import com.armsx2.CustomCovers
 import com.armsx2.GameInfo
 import com.armsx2.GamePlatform
-import com.armsx2.config.RumbleProfiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.armsx2.i18n.str
@@ -150,17 +149,6 @@ fun HomeScreen(
     val directories = MainActivityRuntime.romsDirs.value
     val nativeReady = MainActivityRuntime.nativeReady.value
     val context = LocalContext.current
-    // Rumble launcher mode: until the BIOS+ISO wizard is complete, Home shows
-    // only the Digimon hero card (the wizard itself); the library below it
-    // appears once setup is done. The full ARMSX2 drawer and settings stay
-    // reachable either way — this only changes the first impression.
-    val rumbleReady = RumbleProfiles.setupComplete.value
-    LaunchedEffect(state.allGames) {
-        RumbleProfiles.refreshSetupState(
-            context,
-            state.allGames.any { it.serial == RumbleProfiles.SERIAL },
-        )
-    }
     val coverVersion = CustomCovers.version.value
     val customCoverMap = remember(coverVersion) { CustomCovers.loadAll(context) }
     var overflowMenu by remember { mutableStateOf(false) }
@@ -424,7 +412,7 @@ fun HomeScreen(
             }
             // The Recently-Played games shown above the grid (empty while searching);
             // register them so the controller's Recents zone can launch them.
-            val shownRecents = if (rumbleReady && showRecents && state.recentGames.isNotEmpty() && state.query.isBlank()) {
+            val shownRecents = if (showRecents && state.recentGames.isNotEmpty() && state.query.isBlank()) {
                 state.recentGames.take(10)
             } else {
                 emptyList()
@@ -446,8 +434,7 @@ fun HomeScreen(
             // The cover the pad is on, or none under touch: the index is 0 from the start, so the
             // first cover wore the highlight whether or not a controller was ever used.
             val gridSelected = if (com.armsx2.ui.common.PadInput.active.value) state.selectedIndex else -1
-            LaunchedEffect(state.selectedIndex, state.visibleGames.size, state.layout, HomeInputController.zone.value, rumbleReady) {
-                if (!rumbleReady) return@LaunchedEffect
+            LaunchedEffect(state.selectedIndex, state.visibleGames.size, state.layout, HomeInputController.zone.value) {
                 if (HomeInputController.zone.value != HomeZone.Grid) return@LaunchedEffect
                 // Don't follow (and thus don't scroll away from the top) until the user
                 // has actually navigated — otherwise a cold open snaps the grid to the
@@ -634,7 +621,7 @@ fun HomeScreen(
             // With the toolbar at the bottom, the search field sits just above it instead of
             // scrolling away with the top of the grid, and the pair stands a little off the
             // bottom edge, nearer the thumb.
-            val searchPinned = toolbarBottom && state.initialized && showSearch && rumbleReady
+            val searchPinned = toolbarBottom && state.initialized && showSearch
             LazyVerticalGrid(
                 columns = columns,
                 state = gridState,
@@ -653,18 +640,8 @@ fun HomeScreen(
                 if (!toolbarBottom) {
                     item(span = { GridItemSpan(maxLineSpan) }) { libraryToolbar(false) }
                 }
-                if (state.initialized && showSearch && !toolbarBottom && rumbleReady) {
+                if (state.initialized && showSearch && !toolbarBottom) {
                     item(span = { GridItemSpan(maxLineSpan) }) { librarySearch(Modifier.fillMaxWidth()) }
-                }
-
-                // Rumble: single-game hero card (Digimon Rumble Arena 2) — the
-                // BIOS/ISO wizard, profile switcher and MAIN button.
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    RumbleHomeCard(
-                        game = state.allGames.firstOrNull { it.serial == RumbleProfiles.SERIAL },
-                        onOpenGameSettings = onOpenGameSettings,
-                        viewModel = viewModel,
-                    )
                 }
 
                 // List layout: one filter control instead of category sections. Stacking shelves
@@ -673,7 +650,7 @@ fun HomeScreen(
                 // A pill that opens a PadModal, NOT a DropdownMenu: a dropdown is its own focused
                 // window and swallows pad keys, which is exactly why the overflow menu beside it
                 // was already rebuilt the same way.
-                if (rumbleReady && state.layout == LibraryLayout.List && state.initialized &&
+                if (state.layout == LibraryLayout.List && state.initialized &&
                     com.armsx2.GameCategories.names().isNotEmpty()
                 ) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
@@ -858,7 +835,7 @@ fun HomeScreen(
                 //
                 // Hidden while SEARCHING, exactly like Recently Played above — a search should
                 // show matches, not matches re-sorted into shelves.
-                if (rumbleReady && state.layout != LibraryLayout.List && state.query.isBlank() && state.initialized) {
+                if (state.layout != LibraryLayout.List && state.query.isBlank() && state.initialized) {
                     val categoryNames = com.armsx2.GameCategories.names()
                     categoryNames.forEach { categoryName ->
                         val members = com.armsx2.GameCategories.members(categoryName)
@@ -937,10 +914,7 @@ fun HomeScreen(
                     }
                 }
 
-                if (!rumbleReady) {
-                    // Wizard mode: the hero card above is the whole screen —
-                    // no library, no empty-state, until BIOS + ISO are in.
-                } else if (!state.initialized) {
+                if (!state.initialized) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         Box(Modifier.fillMaxWidth().height(240.dp), contentAlignment = Alignment.Center) {
                             CircularProgressIndicator()

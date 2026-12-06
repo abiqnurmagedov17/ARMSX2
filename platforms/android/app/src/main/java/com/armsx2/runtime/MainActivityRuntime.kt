@@ -3119,7 +3119,12 @@ open class MainActivityRuntime : ComponentActivity() {
             if (missingCpu != null) {
                 CpuUnsupportedScreen(missingCpu)
             } else if (!setupComplete.value || setupEditorVisible.value) {
-                com.armsx2.ui.onboarding.OnboardingScreen()
+                // Rumble build (Addendum v3): the custom wizard replaces the stock
+                // onboarding flow. It imports the BIOS through BiosManagerViewModel
+                // and stores the game ISO, then calls finishSetup() — the same call
+                // the stock wizard ends with — so setup completion, data-root
+                // defaulting (app-private storage) and core init behave identically.
+                com.armsx2.ui.rumble.RumbleSetupWizard()
             } else if (setupComplete.value) {
                 // The chosen data folder could not be reached at startup (see waitForDataRoot).
                 // Back / Retry is the default: falling back is the choice that has to be made on

@@ -161,9 +161,10 @@ object WindowImpl {
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                     val dismiss = { dismissInGameScreen() }
                     when (screen) {
-                        InGameScreen.Settings -> com.armsx2.ui.settingshub.SettingsScreen(
-                            initialCategory = com.armsx2.navigation.SettingsCategory.General,
-                            game = MainActivityRuntime.currentGame.value,
+                        // Rumble build (Addendum v3): the in-game "All Settings" entry
+                        // opens the custom settings screen (same ConfigStore Game-scope
+                        // writes for SLUS-21067) instead of the stock settings hub.
+                        InGameScreen.Settings -> com.armsx2.ui.rumble.RumbleSettingsScreen(
                             onBack = dismiss,
                         )
                         InGameScreen.Achievements -> com.armsx2.ui.achievements.AchievementsScreen(onBack = dismiss)
